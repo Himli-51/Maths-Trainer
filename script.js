@@ -114,13 +114,16 @@ function end() {
     }
 
     stats.accuracy = stats.right / stats.total;
-    stats.accuracy = Math.trunc(10000 * stats.accuracy) / 100;
     stats.average = stats.total / (maxTime / 60);
-    stats.average = Math.trunc(100 * stats.average) / 100;
+
+    const fmt = new Intl.NumberFormat("en-GB", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+    });
 
     resultElement.innerHTML = "Answered " + stats.total + " questions <br>";
-    resultElement.innerHTML += "Average " + stats.average + " questions per minute <br>";
-    resultElement.innerHTML += stats.accuracy + "% accuracy ";
+    resultElement.innerHTML += "Average " + fmt.format(stats.average) + " questions per minute <br>";
+    resultElement.innerHTML += fmt.format(100 * stats.accuracy) + "% accuracy ";
     resultElement.innerHTML += "(" + stats.right + " correct, " + stats.wrong + " wrong)";
 }
 
@@ -138,8 +141,8 @@ function inputNumber(num) {
         stats.wrong++;
         setTimeout(() => {
             if (!testEnded) generateQuestion();
-        }, 150);
-        setTimeout(unlockInput, 300)
+        }, 200);
+        setTimeout(unlockInput, 350)
         return;
     }
 
@@ -150,8 +153,8 @@ function inputNumber(num) {
         stats.right++;
         setTimeout(() => {
             if (!testEnded) generateQuestion();
-        }, 150);
-        setTimeout(unlockInput, 300)
+        }, 200);
+        setTimeout(unlockInput, 350)
     }
 }
 

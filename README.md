@@ -1,6 +1,7 @@
-# Math Trainer
+# Maths Trainer
 
-A browser-based prototype for practicing mental arithmetic.
+A browser-based prototype for practising mental arithmetic.
+Play it at https://himli-51.github.io/Maths-Trainer.
 
 ## Features
 - Five-minute test with a short countdown
@@ -17,7 +18,7 @@ Inter is loaded from Google Fonts; the app falls back to a system sans-serif fon
 ## How to play
 Select **Start test**, then enter each answer using the keypad or number keys. The results appear when time runs out. Reloading the page loses the current test.
 
-## Customizing the test
+## Customising the test
 The duration is set in `maxTime` in [script.js](./script.js), in seconds. The intro text currently says five minutes, so update it too if you change the duration.
 
 ## Project files

@@ -1,9 +1,29 @@
+:root {
+  /* Brand */
+  --color-primary: #13315c;
+  --color-primary-hover: #0b2545;
+  
+  /* Neutrals */
+  --color-bg: #bdd5ea;
+  --color-surface: #f7f7ff;
+  --color-border: #b3b9c4;
+  --color-text: #111827;
+  --color-text-muted: #6b7280;
+  
+  /* Feedback */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
 }
 
 body {
+    background: var(--color-bg);
+    color: var(--color-text);
     font-family: "Inter", sans-serif;
     min-height: 100vh;
     display: grid;
@@ -11,13 +31,20 @@ body {
 }
 
 .panel {
-    width: min(90vw, 360px);
-    padding: 16px;
+    background: var(--color-surface);
+    width: min(90vw, 420px);
+    padding: 24px;
+    border-top: 6px solid var(--color-primary);
+}
+
+#test {
+    width: min(90vw, 380px);
+    padding: 20px;
 }
 
 h1 {
     text-align: center;
-    padding: 1rem;
+    padding: 0.5rem;
 }
 
 p {
@@ -31,29 +58,37 @@ p {
 }
 
 #start {
+    background: var(--color-primary);
+    color: var(--color-surface);
     width: 100%;
     margin: 1rem 0;
-    padding: 0.75rem;
+    padding: 0.5rem;
     font-size: 1.5rem;
+    border: none;
+}
+
+#start:hover {
+    background: var(--color-primary-hover);
 }
 
 .stats {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-left: 12px;
-    margin-right: 12px;
+    padding: 8px 16px;
     gap: 1.25rem;
     font-size: 1.5rem;
     font-weight: 500;
-    font-variant-numeric: tabular-nums
+    font-variant-numeric: tabular-nums;
 }
 
 #progress {
     flex: 1;
     min-width: 0;
-    height: 1.25rem;
+    height: 1.5rem;
     border-radius: 0;
+    accent-color: var(--color-primary);
+    border: 2px solid var(--color-border);
 }
 
 .display {
@@ -61,9 +96,7 @@ p {
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding: 12px 0;
-    margin-top: 12px;
-    margin-bottom: 12px;
+    padding: 16px 4px;
     font-size: 2.5rem;
     gap: 1rem;
     font-weight: bold;
@@ -79,11 +112,12 @@ p {
 }
 
 #answer {
-    text-align: center;
+    display: grid;
+    place-items: center;
     padding: 12px;
     width: 30%;
-    height: 4.5rem;
-    border: 2px solid #a89984;
+    height: 5rem;
+    border: 4px solid var(--color-border);
 }
 
 #answer.is-wrong {
@@ -113,4 +147,11 @@ p {
     padding: 0;
     aspect-ratio: 1;
     font-size: 2rem;
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-border);
+}
+
+.key:hover {
+    background: #eaeaf3;
+    border: 2px solid #8891a1;
 }
