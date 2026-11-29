@@ -1,183 +1,189 @@
-const startBtn = document.getElementById("start");
-const intro = document.getElementById("intro");
-const countdownSection = document.getElementById("countdown");
-const countdownElement = document.getElementById("countdown-display");
-const test = document.getElementById("test");
-const keys = document.querySelector(".keys");
-const answerElement = document.getElementById("answer");
-const progressElement = document.getElementById("progress");
-const timerElement = document.getElementById("timer");
-const result = document.getElementById("result");
-const resultElement = document.getElementById("result-display");
+const testDurationSeconds = 5 * 60;
+const questionAdvanceDelayMs = 200;
+const inputLockoutDurationMs = 350;
 
-const maxTime = 5 * 60;
-let endTime = null;
+const startButton = document.getElementById("start");
+const introPanel = document.getElementById("intro");
+const countdownPanel = document.getElementById("countdown");
+const countdownDisplay = document.getElementById("countdown-display");
+const testPanel = document.getElementById("test");
+const keypad = document.querySelector(".keys");
+const keypadButtons = keypad.querySelectorAll("button");
+const firstOperandDisplay = document.getElementById("first-operand");
+const secondOperandDisplay = document.getElementById("second-operand");
+const answerDisplay = document.getElementById("answer");
+const progress = document.getElementById("progress");
+const timerDisplay = document.getElementById("timer");
+const resultPanel = document.getElementById("result");
+const resultDisplay = document.getElementById("result-display");
+
+const numberFormatter = new Intl.NumberFormat("en-GB", {
+    maximumFractionDigits: 2
+});
 
 const question = {
-    numA: 0,
-    numB: 0,
-    operator: "+",
+    firstOperand: 0,
+    secondOperand: 0,
     answer: 0,
     input: ""
 };
 
-const stats = {
-    total: 0,
-    right: 0,
-    wrong: 0,
-    average: 0,
-    accuracy: 1
+const score = {
+    correct: 0,
+    incorrect: 0
 };
 
 let inputLocked = true;
 let testEnded = false;
+let endTime;
+let timerInterval;
 
-let timerInterval = null;
+function formatDuration(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const parts = [];
 
-function startCountdown() {
-    intro.hidden = true;
-    countdownSection.hidden = false;
-    countdown(3);
+    if (minutes > 0) {
+        parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
+    }
+
+    if (seconds > 0) {
+        parts.push(`${seconds} ${seconds === 1 ? "second" : "seconds"}`);
+    }
+
+    return parts.join(" ");
 }
 
-function countdown(num) {
-    if (num == 0) {
-        start();
+function formatTime(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+document.getElementById("test-duration").textContent = formatDuration(testDurationSeconds);
+progress.max = testDurationSeconds;
+timerDisplay.textContent = formatTime(testDurationSeconds);
+
+function startCountdown() {
+    introPanel.hidden = true;
+    countdownPanel.hidden = false;
+    showCountdown(3);
+}
+
+function showCountdown(seconds) {
+    if (seconds === 0) {
+        startTest();
         return;
     }
 
-    countdownElement.innerHTML = num;
-    setTimeout(countdown, 1000, num - 1);
+    countdownDisplay.textContent = seconds;
+    window.setTimeout(() => showCountdown(seconds - 1), 1000);
 }
 
-function start() {
-    countdownSection.hidden = true;
-    test.hidden = false;
+function startTest() {
+    countdownPanel.hidden = true;
+    testPanel.hidden = false;
 
-    stats.total = 0;
-    stats.right = 0;
-    stats.wrong = 0;
-
+    score.correct = 0;
+    score.incorrect = 0;
     inputLocked = false;
+    testEnded = false;
+
     generateQuestion();
-    endTime = Date.now() + maxTime * 1000;
-    progressElement.max = maxTime;
+    endTime = Date.now() + testDurationSeconds * 1000;
+    timerInterval = window.setInterval(updateTimer, 1000);
     updateTimer();
-    timerInterval = setInterval(updateTimer, 1000);
 }
 
 function generateQuestion() {
-    question.numA = Math.floor(Math.random() * 20) + 1;
-    question.numB = Math.floor(Math.random() * 20) + 1;
-    question.answer = question.numA + question.numB;
+    question.firstOperand = Math.floor(Math.random() * 20) + 1;
+    question.secondOperand = Math.floor(Math.random() * 20) + 1;
+    question.answer = question.firstOperand + question.secondOperand;
     question.input = "";
 
-    document.getElementById("num1").textContent = question.numA;
-    document.getElementById("num2").textContent = question.numB;
-    document.getElementById("op").textContent = question.operator;
-    answerElement.textContent = question.input;
-    answerElement.classList.remove("is-wrong");
-    answerElement.classList.remove("is-right");
-}
-
-function unlockInput() {
-    inputLocked = testEnded;
+    firstOperandDisplay.textContent = question.firstOperand;
+    secondOperandDisplay.textContent = question.secondOperand;
+    answerDisplay.textContent = "";
+    answerDisplay.classList.remove("is-wrong", "is-right");
 }
 
 function updateTimer() {
-    const remainingTime = Math.max(0, (endTime - Date.now()) / 1000);
-    const minutes = Math.floor(Math.ceil(remainingTime) / 60);
-    const seconds = Math.ceil(remainingTime) % 60;
+    const remainingSeconds = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
 
-    timerElement.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-    progressElement.value = remainingTime;
+    timerDisplay.textContent = formatTime(remainingSeconds);
+    progress.value = remainingSeconds;
 
-    if (remainingTime === 0) {
-        testEnded = true;
-        inputLocked = true;
-        keys.querySelectorAll("button").forEach((button) => {
-            button.disabled = true;
-        });
-        clearInterval(timerInterval);
+    if (remainingSeconds > 0) return;
 
-        end();
-    }
+    testEnded = true;
+    inputLocked = true;
+    keypadButtons.forEach((button) => {
+        button.disabled = true;
+    });
+    window.clearInterval(timerInterval);
+    showResults();
 }
 
-function end() {
-    test.hidden = true;
-    result.hidden = false;
+function showResults() {
+    testPanel.hidden = true;
+    resultPanel.hidden = false;
 
-    if (stats.total == 0) {
-        resultElement.innerHTML = "No questions answered";
+    const totalAnswered = score.correct + score.incorrect;
+    if (totalAnswered === 0) {
+        resultDisplay.textContent = "No questions answered";
         return;
     }
 
-    stats.accuracy = stats.right / stats.total;
-    stats.average = stats.total / (maxTime / 60);
+    const accuracy = (score.correct / totalAnswered) * 100;
+    const averagePerMinute = totalAnswered / (testDurationSeconds / 60);
 
-    const fmt = new Intl.NumberFormat("en-GB", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2
-    });
-
-    resultElement.innerHTML = "Answered " + stats.total + " questions <br>";
-    resultElement.innerHTML += "Average " + fmt.format(stats.average) + " questions per minute <br>";
-    resultElement.innerHTML += fmt.format(100 * stats.accuracy) + "% accuracy ";
-    resultElement.innerHTML += "(" + stats.right + " correct, " + stats.wrong + " wrong)";
+    resultDisplay.textContent = [
+        `Answered ${totalAnswered} questions`,
+        `Average ${numberFormatter.format(averagePerMinute)} questions per minute`,
+        `${numberFormatter.format(accuracy)}% accuracy (${score.correct} correct, ${score.incorrect} wrong)`
+    ].join("\n");
 }
 
-function inputNumber(num) {
+function completeQuestion(isCorrect) {
+    inputLocked = true;
+    answerDisplay.classList.add(isCorrect ? "is-right" : "is-wrong");
+    score[isCorrect ? "correct" : "incorrect"]++;
+
+    window.setTimeout(() => {
+        if (testEnded) return;
+
+        generateQuestion();
+    }, questionAdvanceDelayMs);
+    window.setTimeout(() => {
+        inputLocked = testEnded;
+    }, inputLockoutDurationMs);
+}
+
+function inputDigit(digit) {
     if (inputLocked || testEnded) return;
 
-    question.input += num;
-    answerElement.textContent = question.input;
+    question.input += digit;
+    answerDisplay.textContent = question.input;
 
     const expectedAnswer = String(question.answer);
     if (!expectedAnswer.startsWith(question.input)) {
-        inputLocked = true;
-        answerElement.classList.add("is-wrong");
-        stats.total++;
-        stats.wrong++;
-        setTimeout(() => {
-            if (!testEnded) generateQuestion();
-        }, 200);
-        setTimeout(unlockInput, 350)
-        return;
-    }
-
-    if (question.input.length === expectedAnswer.length) {
-        inputLocked = true;
-        answerElement.classList.add("is-right");
-        stats.total++;
-        stats.right++;
-        setTimeout(() => {
-            if (!testEnded) generateQuestion();
-        }, 200);
-        setTimeout(unlockInput, 350)
+        completeQuestion(false);
+    } else if (question.input.length === expectedAnswer.length) {
+        completeQuestion(true);
     }
 }
 
-startBtn.addEventListener('click', startCountdown);
+startButton.addEventListener("click", startCountdown);
 
-keys.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-
-    const { num } = btn.dataset;
-
-    if (num !== undefined) inputNumber(num);
+keypad.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-digit]");
+    if (button) inputDigit(button.dataset.digit);
 });
 
-document.addEventListener("keydown", keyboardInputHandler);
+document.addEventListener("keydown", (event) => {
+    if (inputLocked || !/^\d$/.test(event.key)) return;
 
-function keyboardInputHandler(e) {
-    if (inputLocked) {
-        return;
-    }
-
-    if (/^\d$/.test(e.key)) {
-        e.preventDefault();
-        inputNumber(e.key);
-    }
-}
+    event.preventDefault();
+    inputDigit(event.key);
+});

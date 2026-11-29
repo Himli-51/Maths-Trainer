@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Math Trainer</title>
+    <title>Maths Trainer</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,57 +12,59 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <section class="panel" id="intro">
-        <h1>Mental math test</h1>
-        <p>
-            You will have <strong>5 minutes</strong> to solve as many equations as accurately as you can.
-            The timer will start after you press <em>Start test</em>.
-            Note that reloading the page will result in loss of progress.
-        </p>
-        <button id="start" autofocus>Start test</button>
-    </section>
+    <main class="app">
+        <section class="panel" id="intro">
+            <h1>Mental maths test</h1>
+            <p>
+                You will have <strong><span id="test-duration">5 minutes</span></strong> to solve as many equations as accurately as you can.
+                The timer will start after you press <em>Start test</em>.
+                Note that reloading the page will result in loss of progress.
+            </p>
+            <button id="start" autofocus>Start test</button>
+        </section>
 
-    <section class="panel" id="countdown" hidden>
-        <h1 id="countdown-display"></h1>
-    </section>
+        <section class="panel" id="countdown" hidden>
+            <h1 id="countdown-display"></h1>
+        </section>
 
-    <section class="panel" id="test" hidden>
-        <div class="stats">
-            <progress id="progress" value="0" max="300" aria-label="Time remaining"></progress>
-            <output id="timer" aria-label="Time remaining">05:00</output>
-        </div>
-
-        <div class="display">
-            <div class="question">
-                <div id="num1"></div>
-                <div id="op"></div>
-                <div id="num2"></div>
-                <div id="eq">=</div>
+        <section class="panel" id="test" hidden>
+            <div class="stats">
+                <progress id="progress" value="0" aria-label="Time remaining"></progress>
+                <span id="timer" role="timer" aria-label="Time remaining"></span>
             </div>
-            <div id="answer"></div>
-        </div>
 
-        <div class="keys">
-            <button class="key" data-num="7">7</button>
-            <button class="key" data-num="8">8</button>
-            <button class="key" data-num="9">9</button>
+            <div class="display">
+                <div class="question">
+                    <div id="first-operand"></div>
+                    <div>+</div>
+                    <div id="second-operand"></div>
+                    <div>=</div>
+                </div>
+                <div id="answer"></div>
+            </div>
 
-            <button class="key" data-num="4">4</button>
-            <button class="key" data-num="5">5</button>
-            <button class="key" data-num="6">6</button>
+            <div class="keys">
+                <button class="key" data-digit="7">7</button>
+                <button class="key" data-digit="8">8</button>
+                <button class="key" data-digit="9">9</button>
 
-            <button class="key" data-num="1">1</button>
-            <button class="key" data-num="2">2</button>
-            <button class="key" data-num="3">3</button>
+                <button class="key" data-digit="4">4</button>
+                <button class="key" data-digit="5">5</button>
+                <button class="key" data-digit="6">6</button>
 
-            <button class="key" data-num="0">0</button>
-        </div>
-    </section>
+                <button class="key" data-digit="1">1</button>
+                <button class="key" data-digit="2">2</button>
+                <button class="key" data-digit="3">3</button>
 
-    <section class="panel" id="result" hidden>
-        <h1>Results</h1>
-        <p id="result-display"></p>
-    </section>
+                <button class="key key-zero" data-digit="0">0</button>
+            </div>
+        </section>
+
+        <section class="panel" id="result" hidden>
+            <h1>Results</h1>
+            <p id="result-display"></p>
+        </section>
+    </main>
 
     <script src="script.js"></script>
 </body>

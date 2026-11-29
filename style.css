@@ -1,19 +1,14 @@
 :root {
-  /* Brand */
-  --color-primary: #13315c;
-  --color-primary-hover: #0b2545;
-  
-  /* Neutrals */
-  --color-bg: #bdd5ea;
-  --color-surface: #f7f7ff;
-  --color-border: #b3b9c4;
-  --color-text: #111827;
-  --color-text-muted: #6b7280;
-  
-  /* Feedback */
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
+    --color-primary: #13315c;
+    --color-primary-hover: #0b2545;
+    --color-bg: #bdd5ea;
+    --color-surface: #f7f7ff;
+    --color-border: #b3b9c4;
+    --color-text: #111827;
+    --color-success: #4fb418;
+    --color-success-background: #f4fef2;
+    --color-error: #b42318;
+    --color-error-background: #fef3f2;
 }
 
 * {
@@ -25,6 +20,11 @@ body {
     background: var(--color-bg);
     color: var(--color-text);
     font-family: "Inter", sans-serif;
+    min-height: 100vh;
+}
+
+.app {
+    width: 100%;
     min-height: 100vh;
     display: grid;
     place-items: center;
@@ -55,6 +55,10 @@ p {
 
 #countdown-display {
     font-size: 4rem;
+}
+
+#result-display {
+    white-space: pre-line;
 }
 
 #start {
@@ -121,15 +125,15 @@ p {
 }
 
 #answer.is-wrong {
-    color: #b42318;
-    border-color: #b42318;
-    background-color: #fef3f2;
+    color: var(--color-error);
+    border-color: var(--color-error);
+    background-color: var(--color-error-background);
 }
 
 #answer.is-right {
-    color: #4fb418;
-    border-color: #61b418;
-    background-color: #f4fef2;
+    color: var(--color-success);
+    border-color: var(--color-success);
+    background-color: var(--color-success-background);
 }
 
 .keys {
@@ -139,8 +143,8 @@ p {
     gap: 1rem;
 }
 
-.keys > :last-child {
-    grid-column: 2 / 3;   /* middle column only */
+.key-zero {
+    grid-column: 2 / 3;
 }
 
 .key {

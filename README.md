@@ -4,7 +4,7 @@ A browser-based prototype for practising mental arithmetic.
 Play it at https://himli-51.github.io/Maths-Trainer.
 
 ## Features
-- Five-minute test with a short countdown
+- Timed test with a short countdown
 - Addition questions using numbers from 1 to 20
 - Immediate input checking: an incorrect digit ends that attempt
 - On-screen keypad and keyboard number input
@@ -19,7 +19,7 @@ Inter is loaded from Google Fonts; the app falls back to a system sans-serif fon
 Select **Start test**, then enter each answer using the keypad or number keys. The results appear when time runs out. Reloading the page loses the current test.
 
 ## Customising the test
-The duration is set in `maxTime` in [script.js](./script.js), in seconds. The intro text currently says five minutes, so update it too if you change the duration.
+The duration is set in `testDurationSeconds` in [script.js](./script.js), in seconds. The intro and timer update automatically when you change it.
 
 ## Project files
 - [index.html](./index.html) — page structure and keypad
