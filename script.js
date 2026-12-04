@@ -1,15 +1,20 @@
-const testDurationSeconds = 5 * 60;
+let testDurationSeconds = 5 * 60;
 const questionAdvanceDelayMs = 200;
 const inputLockoutDurationMs = 350;
 
 const startButton = document.getElementById("start");
 const introPanel = document.getElementById("intro");
+const operationInput = document.getElementById("operation");
+const durationInput = document.getElementById("duration");
+const minimumNumberInput = document.getElementById("min-number");
+const maximumNumberInput = document.getElementById("max-number");
 const countdownPanel = document.getElementById("countdown");
 const countdownDisplay = document.getElementById("countdown-display");
 const testPanel = document.getElementById("test");
 const keypad = document.querySelector(".keys");
 const keypadButtons = keypad.querySelectorAll("button");
 const firstOperandDisplay = document.getElementById("first-operand");
+const operatorDisplay = document.getElementById("operator-display");
 const secondOperandDisplay = document.getElementById("second-operand");
 const answerDisplay = document.getElementById("answer");
 const progress = document.getElementById("progress");
@@ -37,22 +42,17 @@ let inputLocked = true;
 let testEnded = false;
 let endTime;
 let timerInterval;
+let selectedOperation = "addition";
+let minimumNumber = 1;
+let maximumNumber = 20;
+let divisionQuotients = [];
 
-function formatDuration(totalSeconds) {
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    const parts = [];
-
-    if (minutes > 0) {
-        parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
-    }
-
-    if (seconds > 0) {
-        parts.push(`${seconds} ${seconds === 1 ? "second" : "seconds"}`);
-    }
-
-    return parts.join(" ");
-}
+const operationSymbols = {
+    addition: "+",
+    subtraction: "−",
+    multiplication: "×",
+    division: "÷"
+};
 
 function formatTime(totalSeconds) {
     const minutes = Math.floor(totalSeconds / 60);
@@ -61,11 +61,77 @@ function formatTime(totalSeconds) {
     return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-document.getElementById("test-duration").textContent = formatDuration(testDurationSeconds);
 progress.max = testDurationSeconds;
 timerDisplay.textContent = formatTime(testDurationSeconds);
 
+function getSettings() {
+    const inputs = [operationInput, durationInput, minimumNumberInput, maximumNumberInput];
+    inputs.forEach((input) => input.setCustomValidity(""));
+
+    const invalidInput = inputs.find((input) => !input.checkValidity());
+    if (invalidInput) {
+        invalidInput.reportValidity();
+        return null;
+    }
+
+    const durationMinutes = Number(durationInput.value);
+    const minimum = Number(minimumNumberInput.value);
+    const maximum = Number(maximumNumberInput.value);
+
+    if (minimum > maximum) {
+        maximumNumberInput.setCustomValidity("The upper number must be at least the lower number.");
+        maximumNumberInput.reportValidity();
+        return null;
+    }
+
+    const divisionOptions = operationInput.value === "division"
+        ? createDivisionQuotients(minimum, maximum)
+        : [];
+    if (operationInput.value === "division" && divisionOptions.length === 0) {
+        maximumNumberInput.setCustomValidity(
+            "The selected range cannot make a division with both a quotient and divisor greater than 1. Try a wider range."
+        );
+        maximumNumberInput.reportValidity();
+        return null;
+    }
+
+    return {
+        operation: operationInput.value,
+        durationSeconds: durationMinutes * 60,
+        minimum,
+        maximum,
+        divisionOptions
+    };
+}
+
+function createDivisionQuotients(minimum, maximum) {
+    const options = [];
+    const minimumDivisor = Math.max(2, minimum);
+
+    for (let quotient = 2; quotient <= maximum; quotient++) {
+        const smallestDivisor = Math.max(minimumDivisor, Math.ceil(minimum / quotient));
+        const largestDivisor = Math.min(maximum, Math.floor(maximum / quotient));
+
+        if (smallestDivisor <= largestDivisor) {
+            options.push({ quotient, smallestDivisor, largestDivisor });
+        }
+    }
+
+    return options;
+}
+
 function startCountdown() {
+    const settings = getSettings();
+    if (!settings) return;
+
+    selectedOperation = settings.operation;
+    testDurationSeconds = settings.durationSeconds;
+    minimumNumber = settings.minimum;
+    maximumNumber = settings.maximum;
+    progress.max = testDurationSeconds;
+    timerDisplay.textContent = formatTime(testDurationSeconds);
+    divisionQuotients = settings.divisionOptions;
+
     introPanel.hidden = true;
     countdownPanel.hidden = false;
     showCountdown(3);
@@ -97,15 +163,42 @@ function startTest() {
 }
 
 function generateQuestion() {
-    question.firstOperand = Math.floor(Math.random() * 20) + 1;
-    question.secondOperand = Math.floor(Math.random() * 20) + 1;
-    question.answer = question.firstOperand + question.secondOperand;
+    if (selectedOperation === "division") {
+        const option = divisionQuotients[randomInteger(0, divisionQuotients.length - 1)];
+        question.answer = option.quotient;
+        question.secondOperand = randomInteger(option.smallestDivisor, option.largestDivisor);
+        question.firstOperand = question.answer * question.secondOperand;
+    } else {
+        question.firstOperand = randomInteger(minimumNumber, maximumNumber);
+        question.secondOperand = randomInteger(minimumNumber, maximumNumber);
+
+        if (selectedOperation === "subtraction" && question.firstOperand < question.secondOperand) {
+            [question.firstOperand, question.secondOperand] = [question.secondOperand, question.firstOperand];
+        }
+
+        switch (selectedOperation) {
+            case "subtraction":
+                question.answer = question.firstOperand - question.secondOperand;
+                break;
+            case "multiplication":
+                question.answer = question.firstOperand * question.secondOperand;
+                break;
+            default:
+                question.answer = question.firstOperand + question.secondOperand;
+        }
+    }
+
     question.input = "";
 
     firstOperandDisplay.textContent = question.firstOperand;
+    operatorDisplay.textContent = operationSymbols[selectedOperation];
     secondOperandDisplay.textContent = question.secondOperand;
     answerDisplay.textContent = "";
     answerDisplay.classList.remove("is-wrong", "is-right");
+}
+
+function randomInteger(minimum, maximum) {
+    return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
 }
 
 function updateTimer() {

@@ -13,14 +13,36 @@
 </head>
 <body>
     <main class="app">
-        <section class="panel" id="intro">
-            <h1>Mental maths test</h1>
-            <p>
-                You will have <strong><span id="test-duration">5 minutes</span></strong> to solve as many equations as accurately as you can.
-                The timer will start after you press <em>Start test</em>.
-                Note that reloading the page will result in loss of progress.
-            </p>
-            <button id="start" autofocus>Start test</button>
+        <section class="panel" id="intro" aria-labelledby="intro-title">
+            <h1 id="intro-title">Mental maths test</h1>
+
+            <div class="settings">
+                <label for="operation">Operation</label>
+                <select id="operation" name="operation">
+                    <option value="addition">Addition (+)</option>
+                    <option value="subtraction">Subtraction (−)</option>
+                    <option value="multiplication">Multiplication (×)</option>
+                    <option value="division">Division (÷)</option>
+                </select>
+
+                <label for="duration">Test length (minutes)</label>
+                <input id="duration" name="duration" type="number"
+                       min="1" max="60" value="5" required>
+
+                <fieldset class="number-range">
+                    <legend>Number range</legend>
+
+                    <label for="min-number">From</label>
+                    <input id="min-number" name="min-number" type="number"
+                           min="0" max="999" value="1" required>
+
+                    <label for="max-number">To</label>
+                    <input id="max-number" name="max-number" type="number"
+                           min="1" max="999" value="20" required>
+                </fieldset>
+
+                <button id="start" type="button">Start test</button>
+            </div>
         </section>
 
         <section class="panel" id="countdown" hidden>
@@ -36,7 +58,7 @@
             <div class="display">
                 <div class="question">
                     <div id="first-operand"></div>
-                    <div>+</div>
+                    <div id="operator-display">+</div>
                     <div id="second-operand"></div>
                     <div>=</div>
                 </div>
